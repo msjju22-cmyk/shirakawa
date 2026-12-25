@@ -38,6 +38,7 @@ FAM.sync = async () => { if (!me) return; if (busy) { again = true; return; } bu
 FAM.kick = () => { clearTimeout(timer); timer = setTimeout(FAM.sync, 600); };
 FAM.attach = a => { album = a; if (me) FAM.sync(); };
 FAM.share = async () => { for (const p of await all()) if (p.blob && !p.s && !p.q && !p.del) await put({ ...p, q: 'put' }); FAM.alone = 0; FAM.sync(); };
+FAM.room = async () => me ? new Uint8Array(await S.digest('SHA-256', await S.encrypt({ name: 'AES-GCM', iv: new Uint8Array(12), additionalData: te.encode('room') }, me.mk, te.encode('shirakawa-walk-room-v1')))) : null; // 함께 걷는 방의 열쇠: 가족 열쇠에서만 나온다
 FAM.change = () => gate('change', '지금 암호와 새 암호를 넣어 주세요');
 FAM.lock = async () => { const L = await all(), w = L.filter(p => p.q).length; if (w) { FAM.sync(); return `아직 올리지 못한 사진이 ${w}장 있습니다. 다 올라간 뒤 다시 눌러 주세요`; } me = null; for (const p of L) if (p.s) await del(p.id); await del('__fam'); await album?.load(); gate('open', '잠갔습니다. 이 휴대폰에서 가족 사진을 지웠습니다'); return ''; };
 window.FAM = FAM; addEventListener('online', () => FAM.sync()); document.addEventListener('visibilitychange', () => { if (!document.hidden) FAM.sync(); }); setInterval(() => { if (!document.hidden) FAM.sync(); }, 90000);
