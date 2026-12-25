@@ -6,7 +6,7 @@ const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 
 /* ---------- 내려받기 ---------- */
-const sizes = { 'village.json': 8.3e5, 'models.json': 7628348, 'flora.json': 1836451, 'people.json': 1225689 }, got = {};
+const sizes = { 'village.json': 959333, 'models.json': 7628348, 'flora.json': 1845765, 'people.json': 1225689 }, got = {};
 async function load(u) {
   const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status);
   const rd = r.body.getReader(), parts = []; let n = 0;
@@ -340,7 +340,7 @@ const onBridge = (x, y) => { const u = (x - B.ax) * B.dx + (y - B.ay) * B.dy, v 
 const deck = (x, y) => Math.abs(x - lx) < 9 && y > ly - 18.5 && y < ly - 11;
 function foot(x, y) { const b = onBridge(x, y); let h = at(x, y); if (b) h = Math.max(h, b.z); if (deck(x, y)) h = Math.max(h, lz + .16); return h; }
 function free(x, y) { // 갈 수 있는 자리인가
-  if (x < -325 || x > 325 || y < -535 || y > 676) return false; const b = onBridge(x, y); if (b && Math.abs(b.v) > 1.25 && at(x, y) < b.z - .7) return false; if (!b && at(x, y) < 1.4) return false;
+  if (x < D.ix0 + 14 || x > 325 || y < -535 || y > 676) return false; const b = onBridge(x, y); if (b && Math.abs(b.v) > 1.25 && at(x, y) < b.z - .7) return false; if (!b && at(x, y) < 1.4) return false;
   if (Math.abs(x - lx) < 9.4 && y < ly - 18.1 && y > ly - 22) return false;
   for (const p of D.ponds) { let c = false; const q = p.p; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > y) !== (q[j][1] > y) && x < (q[j][0] - q[i][0]) * (y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; if (c) return false; }
   return true;
@@ -433,6 +433,7 @@ const PL = [
   { n: '와다가', d: '마을에서 가장 큰 합장조 가옥', b: mid('wada')[2] }, { n: '간다가', d: '와다가에서 갈라져 나온 집', b: mid('kanda')[2] }, { n: '나가세가', d: '대대로 의사를 지낸 집안의 5층 가옥', b: mid('nagase')[2] },
   { n: '묘젠지', d: '초가지붕을 얹은 본당과 종루문, 큰 주목', b: gat }, { n: '묘젠지 살림채', d: '스님 가족이 살던 5층 합장조 집, 지금은 박물관', p: l2w(hs.myozen, 1, -19), look: [...l2w(hs.myozen, 0, 0), hs.myozen.h.z + 5], c: l2w(hs.myozen, 0, 0) }, { n: '하치만 신사', d: '가을 도부로쿠 축제가 열리는 신사', b: shr },
   { n: '데아이바시', d: '쇼가와를 건너 마을로 들어오는 다리', p: [B.ax + B.dx * 50, B.ay + B.dy * 50 - .8], look: [B.ax + B.dx * 100, B.ay + B.dy * 100, 7], c: [B.ax + B.dx * 50, B.ay + B.dy * 50] },
+  { n: '쓰리하우스', d: '엇갈려 나란히 선 합장조 세 채(三小屋). 봄에는 논에 비친 모습이 보입니다', p: [-512, -478], look: [-432, -459, 12.4], c: [-428, -458] },
   { n: '마을 큰길', d: '오기마치 한가운데를 지나는 길', p: [-54, -63], look: [-20, 62, 6.5], c: [-54, -63] }];
 function spot(b) { // 건물이 가장 잘 보이는, 막히지 않은 자리를 고른다
   let best = null; for (let r = b.t === 'gate' ? 11 : 15; r < 30; r += 2.5) for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283, x = b.x + Math.cos(a) * (r + b.L / 3), y = b.y + Math.sin(a) * (r + b.L / 3), q = push({ x, y }); if (Math.hypot(q.x - x, q.y - y) > .01 || !free(x, y)) continue; let bl = 0;
@@ -458,7 +459,7 @@ function setMode(i) { mode = i; document.querySelectorAll('#time button').forEac
 $('time').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(+b.dataset.t); });
 
 /* ---------- 지도 ---------- */
-const mc = $('map'), X0 = -339, X1 = 339, Y0 = -549, Y1 = 690; let base;
+const mc = $('map'), X0 = D.ix0, X1 = 339, Y0 = -549, Y1 = 690; let base;
 function drawMap() {
   const s = 1.3; mc.width = (X1 - X0) * s; mc.height = (Y1 - Y0) * s; const g = mc.getContext('2d'), w = (x, y) => [(x - X0) * s, (Y1 - y) * s];
   if (!base) { base = document.createElement('canvas'); base.width = mc.width; base.height = mc.height; const b = base.getContext('2d'); b.drawImage(mask.image, 0, 0, base.width, base.height); const d = b.getImageData(0, 0, base.width, base.height), q = d.data;
