@@ -4,3 +4,4 @@
 
 - 배치 자료 © OpenStreetMap 기여자 (ODbL)
 - three.js (MIT, lib/LICENSE-three.txt)
+- 마을 사람들 목소리: AI 합성 음성 (Higgsfield, ElevenLabs)
