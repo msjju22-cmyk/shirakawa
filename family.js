@@ -41,5 +41,8 @@ FAM.share = async () => { for (const p of await all()) if (p.blob && !p.s && !p.
 FAM.room = async () => me ? new Uint8Array(await S.digest('SHA-256', await S.encrypt({ name: 'AES-GCM', iv: new Uint8Array(12), additionalData: te.encode('room') }, me.mk, te.encode('shirakawa-walk-room-v1')))) : null; // 함께 걷는 방의 열쇠: 가족 열쇠에서만 나온다
 FAM.change = () => gate('change', '지금 암호와 새 암호를 넣어 주세요');
 FAM.lock = async () => { const L = await all(), w = L.filter(p => p.q).length; if (w) { FAM.sync(); return `아직 올리지 못한 사진이 ${w}장 있습니다. 다 올라간 뒤 다시 눌러 주세요`; } me = null; for (const p of L) if (p.s) await del(p.id); await del('__fam'); await album?.load(); gate('open', '잠갔습니다. 이 휴대폰에서 가족 사진을 지웠습니다'); return ''; };
+const SV = 'https://xrqwouzgwhmbquujdeqk.supabase.co/functions/v1/family-save', sv = async (a, id = '', body = '') => { const r = await fetch(`${SV}?a=${a}&id=${id}`, { method: 'POST', headers: { 'content-type': 'text/plain', 'x-token': me.token }, body }); if (!r.ok) throw Error('save'); return r.json(); };
+FAM.save = async (id, j) => { if (!me) return false; await sv('put', id, b64(await seal(me.mk, te.encode(j), 's:' + id))); return true; };
+FAM.saves = async () => { const M = me, L = []; for (const q of (await sv('list')).list) try { L.push({ id: q.id, d: JSON.parse(td.decode(await unseal(M.mk, un64(q.data), 's:' + q.id))) }); } catch {} return L; };
 window.FAM = FAM; addEventListener('online', () => FAM.sync()); document.addEventListener('visibilitychange', () => { if (!document.hidden) FAM.sync(); }); setInterval(() => { if (!document.hidden) FAM.sync(); }, 90000);
 try { me = await get('__fam') || null; } catch (e) { console.error(e); } if (me) { $('fam').hidden = true; FAM.sync(); } else gate('open');
